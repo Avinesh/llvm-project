@@ -39,7 +39,8 @@ _LIBCPP_MALLOC_SPAN _LIBCPP_EXPORTED_FROM_ABI __allocation_result<void*> __new_a
 #  endif
 
 template <class _Tp>
-_LIBCPP_HIDE_FROM_ABI __allocation_result<_Tp*> __new_at_least(__element_count __n) {
+_LIBCPP_HIDE_FROM_ABI
+_LIBCPP_NO_SANITIZE("cfi-unrelated-cast") __allocation_result<_Tp*> __new_at_least(__element_count __n) {
 #  if _LIBCPP_HAS_ALIGNED_ALLOCATION
   auto [__ptr, __count] =
       _LIBCPP_ALIGNOF(_Tp) > _LIBCPP_DEFAULT_NEW_ALIGNMENT
