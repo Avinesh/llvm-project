@@ -10,31 +10,31 @@ define void @PR246932(i64 %z, ptr %p) {
 ; SSE2-LABEL: PR246932:
 ; SSE2:       # %bb.0:
 ; SSE2-NEXT:    movq %rdi, %rcx
-; SSE2-NEXT:    movq %rdi, %xmm1
-; SSE2-NEXT:    pshufd {{.*#+}} xmm0 = xmm1[0,1,0,1]
+; SSE2-NEXT:    movq %rdi, %xmm0
+; SSE2-NEXT:    pshufd {{.*#+}} xmm1 = xmm0[0,1,0,1]
 ; SSE2-NEXT:    xorl %eax, %eax
 ; SSE2-NEXT:    shldq %cl, %rcx, %rax
 ; SSE2-NEXT:    movd {{.*#+}} xmm2 = [3,0,0,0]
-; SSE2-NEXT:    pand %xmm1, %xmm2
+; SSE2-NEXT:    pand %xmm0, %xmm2
 ; SSE2-NEXT:    movdqa {{.*#+}} xmm3 = [63,63]
-; SSE2-NEXT:    movdqa %xmm1, %xmm4
+; SSE2-NEXT:    movdqa %xmm0, %xmm4
 ; SSE2-NEXT:    pand %xmm3, %xmm4
 ; SSE2-NEXT:    psllq %xmm4, %xmm5
-; SSE2-NEXT:    pandn %xmm3, %xmm1
-; SSE2-NEXT:    psrlq $1, %xmm0
-; SSE2-NEXT:    psrlq %xmm1, %xmm0
-; SSE2-NEXT:    por %xmm0, %xmm5
+; SSE2-NEXT:    pandn %xmm3, %xmm0
+; SSE2-NEXT:    psrlq $1, %xmm1
+; SSE2-NEXT:    psrlq %xmm0, %xmm1
+; SSE2-NEXT:    por %xmm1, %xmm5
 ; SSE2-NEXT:    psllq %xmm4, %xmm2
-; SSE2-NEXT:    por %xmm0, %xmm2
-; SSE2-NEXT:    pshufd {{.*#+}} xmm1 = xmm2[2,3,2,3]
-; SSE2-NEXT:    movq %xmm1, %rcx
+; SSE2-NEXT:    por %xmm1, %xmm2
+; SSE2-NEXT:    pshufd {{.*#+}} xmm0 = xmm2[2,3,2,3]
+; SSE2-NEXT:    movq %xmm0, %rcx
 ; SSE2-NEXT:    xorq $1, %rcx
-; SSE2-NEXT:    movq %rcx, %xmm1
-; SSE2-NEXT:    shufps {{.*#+}} xmm1 = xmm1[0,1],xmm5[2,3]
+; SSE2-NEXT:    movq %rcx, %xmm0
+; SSE2-NEXT:    shufps {{.*#+}} xmm0 = xmm0[0,1],xmm5[2,3]
 ; SSE2-NEXT:    movq %rax, 48(%rsi)
-; SSE2-NEXT:    movdqa %xmm0, 32(%rsi)
+; SSE2-NEXT:    movdqa %xmm1, 32(%rsi)
 ; SSE2-NEXT:    movdqa %xmm2, (%rsi)
-; SSE2-NEXT:    movaps %xmm1, 16(%rsi)
+; SSE2-NEXT:    movaps %xmm0, 16(%rsi)
 ; SSE2-NEXT:    retq
 ;
 ; SSE42-LABEL: PR246932:
