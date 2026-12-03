@@ -478,6 +478,16 @@ class LLVM_IntrOpBase<Dialect dialect, string opName, string enumName,
   string importOpBundlesCpp = "false";
   let append baseArgs = opBundlesArgs;
 
+  // LLVM_IntrStrictfp. This group stays the last one. `strictfp` has a default
+  // value, and a generated builder gives a default only to its trailing
+  // arguments. The group of a new feature goes before this one.
+  dag strictfpArgs = (ins);
+  string strictfpLlvmBuilder = "";
+  string strictfpMlirBuilder = "";
+  let append baseArgs = strictfpArgs;
+  let append baseLlvmBuilderFeatures = strictfpLlvmBuilder;
+  let append baseMlirBuilderFeatures = strictfpMlirBuilder;
+
   // The arguments of the features follow the intrinsic's own arguments. Their
   // interfaces precede its traits. "composedArgs" names the composed value for
   // the check below.
@@ -679,6 +689,25 @@ class LLVM_IntrOpBundles : LLVM_IntrFeature {
   string importOpBundlesCpp = "true";
   assert !not(!empty(opBundlesArgs)),
          "LLVM_IntrOpBundles must follow the base class of the intrinsic";
+}
+
+// Adds the `strictfp` attribute of the call site to an intrinsic. The
+// floating-point intrinsics inherit it, so that a function with strict
+// floating-point semantics can mark their calls. The export marks the created
+// call, and the import reads the mark back. The attribute of the called
+// function does not count.
+class LLVM_IntrStrictfp : LLVM_IntrFeature {
+  dag strictfpArgs = (ins UnitAttr:$strictfp);
+  string strictfpLlvmBuilder = [{
+    if ($strictfp)
+      inst->addFnAttr(::llvm::Attribute::StrictFP);
+  }];
+  string strictfpMlirBuilder = [{
+    op.setStrictfp(
+        inst->getAttributes().hasFnAttr(::llvm::Attribute::StrictFP));
+  }];
+  assert !not(!empty(strictfpArgs)),
+         "LLVM_IntrStrictfp must follow the base class of the intrinsic";
 }
 
 // Base class for LLVM intrinsic operations, should not be used directly. Places

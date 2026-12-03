@@ -24,11 +24,13 @@ class LLVM_UnaryIntrOpI<string func> :
     LLVM_UnaryIntrOpBase<func, AnySignlessInteger>;
 
 class LLVM_UnaryIntrOpF<string func> :
-    LLVM_UnaryIntrOpBase<func, LLVM_AnyFloat>, LLVM_IntrFastmath {
+    LLVM_UnaryIntrOpBase<func, LLVM_AnyFloat>, LLVM_IntrFastmath,
+    LLVM_IntrStrictfp {
   let append args = (ins
       DefaultValuedAttr<LLVM_FastmathFlagsAttr, "{}">:$fastmathFlags);
   let assemblyFormat = "`(` operands `)` (`fastmath` `` $fastmathFlags^)? "
-      "attr-dict `:` functional-type(operands, results)";
+      "(`strictfp` $strictfp^)? attr-dict `:` "
+      "functional-type(operands, results)";
 }
 
 class LLVM_BinarySameArgsIntrOpBase<string func, Type element> :
@@ -43,11 +45,13 @@ class LLVM_BinarySameArgsIntrOpI<string func> :
     LLVM_BinarySameArgsIntrOpBase<func, AnySignlessInteger>;
 
 class LLVM_BinarySameArgsIntrOpF<string func> :
-    LLVM_BinarySameArgsIntrOpBase<func, LLVM_AnyFloat>, LLVM_IntrFastmath {
+    LLVM_BinarySameArgsIntrOpBase<func, LLVM_AnyFloat>, LLVM_IntrFastmath,
+    LLVM_IntrStrictfp {
   let append args = (ins
       DefaultValuedAttr<LLVM_FastmathFlagsAttr, "{}">:$fastmathFlags);
   let assemblyFormat = "`(` operands `)` (`fastmath` `` $fastmathFlags^)? "
-      "attr-dict `:` functional-type(operands, results)";
+      "(`strictfp` $strictfp^)? attr-dict `:` "
+      "functional-type(operands, results)";
 }
 
 class LLVM_TernarySameArgsIntrOpBase<string func, Type element> :
@@ -63,11 +67,13 @@ class LLVM_TernarySameArgsIntrOpI<string func> :
     LLVM_TernarySameArgsIntrOpBase<func, AnySignlessInteger>;
 
 class LLVM_TernarySameArgsIntrOpF<string func> :
-    LLVM_TernarySameArgsIntrOpBase<func, LLVM_AnyFloat>, LLVM_IntrFastmath {
+    LLVM_TernarySameArgsIntrOpBase<func, LLVM_AnyFloat>, LLVM_IntrFastmath,
+    LLVM_IntrStrictfp {
   let append args = (ins
       DefaultValuedAttr<LLVM_FastmathFlagsAttr, "{}">:$fastmathFlags);
   let assemblyFormat = "`(` operands `)` (`fastmath` `` $fastmathFlags^)? "
-      "attr-dict `:` functional-type(operands, results)";
+      "(`strictfp` $strictfp^)? attr-dict `:` "
+      "functional-type(operands, results)";
 }
 
 class LLVM_CountZerosIntrOp<string func> :
@@ -93,7 +99,7 @@ def LLVM_ArithmeticFenceOp
 
 let partition = LLVM_FloatIntrinsicPartition in {
 def LLVM_IsFPClass : LLVM_OneResultIntrOp<"is.fpclass", [], [0], [Pure],
-  /*immArgPositions=*/[1], /*immArgAttrNames=*/["bit"]> {
+  /*immArgPositions=*/[1], /*immArgAttrNames=*/["bit"]>, LLVM_IntrStrictfp {
   let args = (ins LLVM_ScalarOrVectorOf<LLVM_AnyFloat>:$in, I32Attr:$bit);
 }
 
@@ -102,22 +108,22 @@ def LLVM_ExpOp : LLVM_UnaryIntrOpF<"exp">;
 def LLVM_Exp2Op : LLVM_UnaryIntrOpF<"exp2">;
 def LLVM_Exp10Op : LLVM_UnaryIntrOpF<"exp10">;
 def LLVM_LoadExpOp : LLVM_OneResultIntrOp<"ldexp", [], [0,1],
-    [Pure, SameOperandsShape]>, LLVM_IntrFastmath {
+    [Pure, SameOperandsShape]>, LLVM_IntrFastmath, LLVM_IntrStrictfp {
     let args =
         (ins LLVM_ScalarOrVectorOf<LLVM_AnyFloat>:$val,
             LLVM_ScalarOrVectorOf<AnySignlessInteger>:$exp,
             DefaultValuedAttr<LLVM_FastmathFlagsAttr, "{}">:$fastmathFlags);
     let assemblyFormat = "`(` operands `)` (`fastmath` `` $fastmathFlags^)? "
-            "attr-dict `:` "
+            "(`strictfp` $strictfp^)? attr-dict `:` "
             "functional-type(operands, results)";
 }
 def LLVM_FractionExpOp : LLVM_TwoResultIntrOp<"frexp", [0, 1], [],
-    [Pure]>, LLVM_IntrFastmath {
+    [Pure]>, LLVM_IntrFastmath, LLVM_IntrStrictfp {
     let args =
         (ins LLVM_ScalarOrVectorOf<LLVM_AnyFloat>:$val,
         DefaultValuedAttr<LLVM_FastmathFlagsAttr, "{}">:$fastmathFlags);
     let assemblyFormat = "`(` operands `)` (`fastmath` `` $fastmathFlags^)? "
-        "attr-dict `:` "
+        "(`strictfp` $strictfp^)? attr-dict `:` "
         "functional-type(operands, results)";
 }
 def LLVM_FAbsOp : LLVM_UnaryIntrOpF<"fabs">;
@@ -142,22 +148,22 @@ def LLVM_FTruncOp : LLVM_UnaryIntrOpF<"trunc">;
 def LLVM_SqrtOp : LLVM_UnaryIntrOpF<"sqrt">;
 def LLVM_PowOp : LLVM_BinarySameArgsIntrOpF<"pow">;
 def LLVM_PowIOp : LLVM_OneResultIntrOp<"powi", [], [0,1],
-    [Pure]>, LLVM_IntrFastmath {
+    [Pure]>, LLVM_IntrFastmath, LLVM_IntrStrictfp {
     let args =
       (ins LLVM_ScalarOrVectorOf<LLVM_AnyFloat>:$val,
            AnySignlessInteger:$power,
            DefaultValuedAttr<LLVM_FastmathFlagsAttr, "{}">:$fastmathFlags);
     let assemblyFormat = "`(` operands `)` (`fastmath` `` $fastmathFlags^)? "
-        "attr-dict `:` "
+        "(`strictfp` $strictfp^)? attr-dict `:` "
         "functional-type(operands, results)";
 }
 def LLVM_RintOp : LLVM_UnaryIntrOpF<"rint">;
 def LLVM_NearbyintOp : LLVM_UnaryIntrOpF<"nearbyint">;
 class LLVM_IntRoundIntrOpBase<string func, Type element = LLVM_AnyFloat> :
-        LLVM_OneResultIntrOp<func, [0], [0], [Pure]> {
+        LLVM_OneResultIntrOp<func, [0], [0], [Pure]>, LLVM_IntrStrictfp {
   let args = (ins element:$val);
-  let assemblyFormat = "`(` operands `)` attr-dict `:` "
-      "functional-type(operands, results)";
+  let assemblyFormat = "`(` operands `)` (`strictfp` $strictfp^)? "
+      "attr-dict `:` functional-type(operands, results)";
 }
 class LLVM_ScalarOrVectorIntRoundIntrOpBase<string func> :
   LLVM_IntRoundIntrOpBase<func, LLVM_ScalarOrVectorOf<LLVM_AnyFloat>>;
@@ -212,22 +218,22 @@ def LLVM_SinOp : LLVM_UnaryIntrOpF<"sin">;
 def LLVM_CosOp : LLVM_UnaryIntrOpF<"cos">;
 def LLVM_TanOp : LLVM_UnaryIntrOpF<"tan">;
 def LLVM_SincosOp : LLVM_TwoResultIntrOp<"sincos", [], [0],
-  [Pure]>, LLVM_IntrFastmath {
+  [Pure]>, LLVM_IntrFastmath, LLVM_IntrStrictfp {
   let args =
       (ins LLVM_ScalarOrVectorOf<LLVM_AnyFloat>:$val,
       DefaultValuedAttr<LLVM_FastmathFlagsAttr, "{}">:$fastmathFlags);
   let assemblyFormat = "`(` operands `)` (`fastmath` `` $fastmathFlags^)? "
-      "attr-dict `:` "
+      "(`strictfp` $strictfp^)? attr-dict `:` "
       "functional-type(operands, results)";
   let hasVerifier = 1;
 }
 def LLVM_ModfOp : LLVM_TwoResultIntrOp<"modf", [], [0],
-  [Pure]>, LLVM_IntrFastmath {
+  [Pure]>, LLVM_IntrFastmath, LLVM_IntrStrictfp {
   let args =
       (ins LLVM_ScalarOrVectorOf<LLVM_AnyFloat>:$val,
       DefaultValuedAttr<LLVM_FastmathFlagsAttr, "{}">:$fastmathFlags);
   let assemblyFormat = "`(` operands `)` (`fastmath` `` $fastmathFlags^)? "
-      "attr-dict `:` "
+      "(`strictfp` $strictfp^)? attr-dict `:` "
       "functional-type(operands, results)";
   let hasVerifier = 1;
 }
@@ -1220,12 +1226,13 @@ class LLVM_VecReductionBase<string mnem, Type element>
 }
 
 class LLVM_VecReductionF<string mnem>
-    : LLVM_VecReductionBase<mnem, AnyFloat>, LLVM_IntrFastmath {
+    : LLVM_VecReductionBase<mnem, AnyFloat>, LLVM_IntrFastmath,
+      LLVM_IntrStrictfp {
   let append args = (ins
       DefaultValuedAttr<LLVM_FastmathFlagsAttr, "{}">:$fastmathFlags);
 
   let assemblyFormat = "`(` operands `)` (`fastmath` `` $fastmathFlags^)? "
-      "attr-dict `:` "
+      "(`strictfp` $strictfp^)? attr-dict `:` "
       "functional-type(operands, results)";
 }
 
@@ -1239,13 +1246,14 @@ class LLVM_VecReductionAccBase<string mnem, Type element>
                            /*overloadedResults=*/[],
                            /*overloadedOperands=*/[1],
                            /*traits=*/[Pure, SameOperandsAndResultElementType]>,
-      LLVM_IntrFastmath {
+      LLVM_IntrFastmath, LLVM_IntrStrictfp {
   let args = (ins element:$start_value,
                   LLVM_VectorOf<element>:$input,
                   DefaultValuedAttr<LLVM_FastmathFlagsAttr,
                                     "{}">:$fastmathFlags);
   let assemblyFormat = "`(` operands `)` (`fastmath` `` $fastmathFlags^)? "
-      "attr-dict `:` functional-type(operands, results)";
+      "(`strictfp` $strictfp^)? attr-dict `:` "
+      "functional-type(operands, results)";
 }
 
 class LLVM_VecReductionAccF<string mnem>

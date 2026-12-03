@@ -107,6 +107,28 @@ def Test_PlainOp : Test_IntrOp<"plain">, Arguments<(ins LLVM_Type:$a)>;
 // IMPORT: llvmOpBundles,
 // IMPORT-NEXT: false,
 
+// The `strictfp` attribute is one more feature. Its argument is the last one
+// and its code runs last, also when its class is listed first.
+def Test_StrictfpOp : Test_IntrOp<"strictfp">,
+                      LLVM_IntrStrictfp, LLVM_IntrArgAndResultAttrs {
+  let args = (ins LLVM_Type:$a);
+}
+// CHECK-LABEL: class StrictfpOp :
+// CHECK: static ::llvm::StringRef attrNames[] = {::llvm::StringRef("arg_attrs"), ::llvm::StringRef("res_attrs"), ::llvm::StringRef("strictfp")};
+// CHECK: build({{.*}}::mlir::Value a, /*optional*/::mlir::ArrayAttr arg_attrs, /*optional*/::mlir::ArrayAttr res_attrs, /*optional*/bool strictfp = false);
+
+// EXPORT-LABEL: test::StrictfpOp
+// EXPORT: moduleTranslation.convertArgAndResultAttrs(
+// EXPORT: if (op.getStrictfp())
+// EXPORT-NEXT: inst->addFnAttr(::llvm::Attribute::StrictFP);
+// EXPORT: = inst;
+
+// IMPORT-LABEL: llvm::Intrinsic::test_strictfp
+// IMPORT: moduleImport.convertArgAndResultAttrs(
+// IMPORT: op.setStrictfp(
+// IMPORT-NEXT: inst->getAttributes().hasFnAttr(::llvm::Attribute::StrictFP));
+// IMPORT: = op;
+
 // A derived class appends to the arguments and to the traits of its base
 // class. The fast-math flags interface needs LLVM_IntrFastmath and the
 // `fastmathFlags` argument.
@@ -215,6 +237,12 @@ def Test_FrontOp : LLVM_IntrAccessGroups, LLVM_IntrAliasAnalysis,
 // ERROR: error: assertion failed: LLVM_IntrFastmath must follow the base class of the intrinsic
 // ERROR: error: assertion failed: LLVM_IntrArgAndResultAttrs must follow the base class of the intrinsic
 // ERROR: error: assertion failed: LLVM_IntrOpBundles must follow the base class of the intrinsic
+
+// LLVM_IntrStrictfp reports it as well.
+def Test_FrontStrictfpOp : LLVM_IntrStrictfp, Test_IntrOp<"front_strictfp"> {
+  let args = (ins LLVM_Type:$a);
+}
+// ERROR: error: assertion failed: LLVM_IntrStrictfp must follow the base class of the intrinsic
 
 // So would a feature class on an operation that is no intrinsic.
 def Test_OtherBaseOp : LLVM_OpBase<Test_Dialect, "other_base", []>,
